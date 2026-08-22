@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#242947">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DISHA">
+
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='css/js/images/disha-logo.png') }}">
+
+    <title>DISHA | Your Benefit Map</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+    <style>
+
+        .benefit-image-wrapper {
+            width: 100%;
+            height: 190px;
+            overflow: hidden;
+            border-radius: 18px;
+            margin-bottom: 20px;
+            background: #f3eee7;
+        }
+
+        .benefit-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .benefit-image-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            color: #8b6f47;
+        }
+
+        .scheme-list {
+            margin-top: 18px;
+            padding-left: 20px;
+        }
+
+        .scheme-list li {
+            margin-bottom: 8px;
+        }
+
+        .profile-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .profile-item {
+            padding: 18px;
+            border-radius: 16px;
+        }
+
+        .profile-item small {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .profile-item strong {
+            display: block;
+        }
+
+        .empty-state {
+            padding: 30px;
+            text-align: center;
+            border-radius: 18px;
+            margin-top: 20px;
+        }
+
+        .ai-explanation {
+            white-space: pre-line;
+        }
+
+        @media (max-width: 800px) {
+
+            .profile-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .benefit-image-wrapper {
+                height: 170px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<header class="navbar">
+
+    <div class="brand">
+
+        <a href="/" class="brand-link">
+
+            <img
+                src="{{ url_for('static', filename='css/js/images/disha-logo.png') }}"
+                alt="DISHA"
+                class="logo"
+                onerror="this.onerror=null;this.outerHTML='<div class=&quot;logo logo-fallback&quot;>D</div>';"
+            >
+
+            <div class="brand-text">
+
+                <h1>DISHA</h1>
+
+                <p>
+                    {{ t.brand_tag or "FIND YOUR DIRECTION" }}
+                </p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <nav class="main-nav">
+
+        <a href="#discover">Discover</a>
+
+        <a href="#prioritise">Prioritise</a>
+
+        <a href="#act">Act</a>
+
+    </nav>
+
+
+    <div class="language">
+
+        {% for code, language_name in lang_names.items() %}
+
+            <a
+                href="/?lang={{ code }}"
+                class="language-btn {% if lang == code %}active-language{% endif %}"
+            >
+                {{ language_name }}
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+
+    <div class="account-nav">
+
+        {% if current_account %}
+
+            <a href="/dashboard" class="account-link">
+                👤 My Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="/login" class="account-link">
+                Log in
+            </a>
+
+            <a href="/signup" class="account-link account-link-primary">
+                Sign up
+            </a>
+
+        {% endif %}
+
+        {% include "_dashboard_drawer_toggle.html" %}
+
+    </div>
+
+</header>
+
+
+
+<!-- =========================================================
+     MAIN
+========================================================= -->
+
+<main>
+
+
+{% if in_dashboard %}
+
+<div class="dashboard-result-bar no-print">
+
+    <a href="/dashboard#tab-history" class="small-button">
+        ← Back to dashboard
+    </a>
+
+    <button type="button" class="small-button" onclick="window.print()">
+        🖨 Print / Save as PDF
+    </button>
+
+</div>
+
+{% endif %}
+
+
+<!-- =========================================================
+     RESULTS HERO
+========================================================= -->
+
+<section
+    class="results-hero"
+    id="discover"
+>
+
+    <div class="hero-content">
+
+        <span class="eyebrow">
+            {{ t.result_kicker or "✦ YOUR BENEFIT OPPORTUNITY MAP" }}
+        </span>
+
+
+        <h2>
+
+            {% if accessible %}
+
+                {{ (t.result_title_some or "There's {n} benefit{plural} within reach.").format(
+                    n=accessible|length,
+                    plural="s" if accessible|length != 1 else ""
+                ) }}
+
+            {% else %}
+
+                {{ t.result_title_none or "No direct matches yet — see what's blocking the rest below." }}
+
+            {% endif %}
+
+        </h2>
+
+
+        <p>
+            {{ t.result_copy }}
+        </p>
+
+    </div>
+
+
+
+    <!-- PROFILE SUMMARY -->
+
+    <div class="profile-summary">
+
+        <div class="profile-item">
+
+            <small>NAME</small>
+
+            <strong>
+                {{ name or "Not provided" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>AGE</small>
+
+            <strong>
+                {{ age or "Not provided" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>STATE</small>
+
+            <strong>
+                {{ state or "Not provided" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>OCCUPATION</small>
+
+            <strong>
+                {{ occupation or "Not provided" }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>HOUSEHOLD INCOME</small>
+
+            <strong>
+                ₹{{ "{:,.0f}".format(income or 0) }}
+            </strong>
+
+        </div>
+
+
+        <div class="profile-item">
+
+            <small>CATEGORY</small>
+
+            <strong>
+                {{ category or "Not provided" }}
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     BENEFIT DASHBOARD
+========================================================= -->
+
+<section class="result-section dashboard-section reveal-parent">
+
+    <div class="dashboard-top-row">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                ✦ YOUR MAP
+            </span>
+
+            <h3>
+                Your benefit opportunity map
+            </h3>
+
+            <p>
+                DISHA has grouped your results into accessible,
+                blocked and currently unmatched opportunities.
+            </p>
+
+        </div>
+
+
+        {% if eligibility_percentage is not none %}
+
+        <div class="progress-ring-wrap reveal-item">
+
+            <svg class="progress-ring" viewBox="0 0 120 120">
+
+                <circle
+                    class="progress-ring-track"
+                    cx="60" cy="60" r="52"
+                >
+                </circle>
+
+                <circle
+                    class="progress-ring-fill"
+                    cx="60" cy="60" r="52"
+                    data-percentage="{{ eligibility_percentage }}"
+                >
+                </circle>
+
+            </svg>
+
+            <div class="progress-ring-label">
+
+                <span class="progress-ring-value" data-count="{{ eligibility_percentage }}">0</span><span class="progress-ring-percent">%</span>
+
+                <span class="progress-ring-caption">
+                    of relevant benefits<br>already in reach
+                </span>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card stat-accessible reveal-item">
+
+            <div class="stat-value" data-count="{{ accessible|length }}">0</div>
+
+            <div class="stat-label">
+                {{ t.map_accessible_title }}
+            </div>
+
+            <p class="stat-copy">
+                {{ t.map_accessible_copy }}
+            </p>
+
+        </div>
+
+
+        <div class="stat-card stat-blocked reveal-item">
+
+            <div class="stat-value" data-count="{{ blocked|length }}">0</div>
+
+            <div class="stat-label">
+                {{ t.map_blocked_title }}
+            </div>
+
+            <p class="stat-copy">
+                {{ t.map_blocked_copy }}
+            </p>
+
+        </div>
+
+
+        <div class="stat-card stat-notfit reveal-item">
+
+            <div class="stat-value" data-count="{{ not_fit|length }}">0</div>
+
+            <div class="stat-label">
+                {{ t.map_notfit_title }}
+            </div>
+
+            <p class="stat-copy">
+                {{ t.map_notfit_copy }}
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="dashboard-charts">
+
+        <div class="chart-card reveal-item">
+
+            <h4>Benefit breakdown</h4>
+
+            <div class="chart-canvas-wrap">
+                <canvas id="benefitDoughnutChart"></canvas>
+            </div>
+
+        </div>
+
+
+        {% if accessible %}
+
+        <div class="chart-card reveal-item">
+
+            <h4>Match score by scheme</h4>
+
+            <div class="chart-canvas-wrap">
+                <canvas id="matchScoreChart"></canvas>
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     NEXT BEST ACTION
+========================================================= -->
+
+{% if next_best_action %}
+
+<section
+    class="next-action"
+    id="prioritise"
+>
+
+    <div class="action-label">
+        ✦ {{ t.nba_kicker }}
+    </div>
+
+
+    <h3>
+        {{ next_best_action.title }}
+    </h3>
+
+
+    <p>
+        {{ (t.nba_copy or "This step could unlock <strong>{n} relevant benefit{plural}</strong> for this household.").format(
+            n=next_best_action.count,
+            plural="s" if next_best_action.count != 1 else ""
+        )|safe }}
+    </p>
+
+
+    {% if next_best_action.schemes %}
+
+    <div class="action-details">
+
+        <div>
+
+            <h4>
+                {{ t.unlocks_label }}
+            </h4>
+
+            <ul class="scheme-list">
+
+                {% for scheme in next_best_action.schemes %}
+
+                <li>
+                    {{ scheme }}
+                </li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+
+        <div>
+
+            <h4>
+                {{ t.why_title }}
+            </h4>
+
+            <p>
+                {{ t.why_copy }}
+            </p>
+
+            <span class="blocker-label">
+                {{ t.current_blocker }}
+            </span>
+
+            <strong>
+                {{ next_best_action.blocker }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="action-details">
+
+        <div>
+
+            <h4>
+                {{ t.next_title }}
+            </h4>
+
+            <ol>
+
+                {% for step in next_best_action.steps %}
+
+                <li>
+                    {{ step }}
+                </li>
+
+                {% endfor %}
+
+            </ol>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+
+<!-- =========================================================
+     AI EXPLANATION
+========================================================= -->
+
+<section class="result-section">
+
+    <div class="section-heading">
+
+        <span class="section-eyebrow">
+            ✦ DISHA AI
+        </span>
+
+        <h3>
+            {{ t.ai_title }}
+        </h3>
+
+        <p>
+            {{ t.ai_sub }}
+        </p>
+
+    </div>
+
+
+    <div class="ai-explanation">
+
+        {% if ai_explanation %}
+
+            {{ ai_explanation }}
+
+        {% else %}
+
+            DISHA has analysed your profile and the available
+            benefit opportunities. Review the accessible and
+            blocked sections below to understand your next step.
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     ACCESSIBLE BENEFITS
+========================================================= -->
+
+<section
+    class="benefits-section"
+    id="act"
+>
+
+    <div class="section-heading">
+
+        <span class="section-eyebrow">
+            ✦ {{ t.accessible_title }}
+        </span>
+
+        <h3>
+            {{ t.accessible_title }}
+        </h3>
+
+        <p>
+            {{ t.accessible_sub }}
+        </p>
+
+    </div>
+
+
+    {% if accessible %}
+
+    <div class="benefit-grid">
+
+        {% for benefit in accessible %}
+
+        <article class="benefit-card accessible-card">
+
+
+            {% if benefit.image %}
+
+            <div class="benefit-image-wrapper">
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename='images/schemes/' + benefit.image
+                    ) }}"
+                    alt="{{ benefit.name }}"
+                    class="benefit-image"
+                    onerror="this.parentElement.innerHTML='<div class=\'benefit-image-placeholder\'>✦</div>'"
+                >
+
+            </div>
+
+            {% elif benefit.image_url %}
+
+            <div class="benefit-image-wrapper">
+
+                <img
+                    src="{{ benefit.image_url }}"
+                    alt="{{ benefit.name }}"
+                    class="benefit-image"
+                    onerror="this.parentElement.innerHTML='<div class=\'benefit-image-placeholder\'>✦</div>'"
+                >
+
+            </div>
+
+            {% else %}
+
+            <div class="benefit-image-wrapper">
+
+                <div class="benefit-image-placeholder">
+                    ✦
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+
+            <div class="benefit-top">
+
+                <span class="status accessible">
+                    ✓ ACCESSIBLE
+                </span>
+
+
+                {% if benefit.score is defined %}
+
+                <span class="match-score">
+                    {{ benefit.score }}% {{ (t.match_score or "match score")|upper }}
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <h4>
+                {{ benefit.name }}
+            </h4>
+
+
+            {% if benefit.description %}
+
+            <p>
+                {{ benefit.description }}
+            </p>
+
+            {% endif %}
+
+
+            {% if benefit.benefit %}
+
+            <div class="benefit-detail">
+
+                <small>
+                    {{ (t.benefit_label or "benefit")|upper }}
+                </small>
+
+                <span>
+                    {{ benefit.benefit }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if benefit.reason %}
+
+            <div class="benefit-detail">
+
+                <small>
+                    {{ (t.why_qualify_label or "why you may qualify")|upper }}
+                </small>
+
+                <span>
+                    {{ benefit.reason }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if benefit.documents %}
+
+            <div class="benefit-detail">
+
+                <small>
+                    {{ (t.documents_label or "documents")|upper }}
+                </small>
+
+                <span>
+                    {{ benefit.documents }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if current_account %}
+
+            <form action="/dashboard/schemes/{% if saved_scheme_names and benefit.name in saved_scheme_names %}unsave{% else %}save{% endif %}" method="POST" class="no-print">
+
+                <input type="hidden" name="scheme_name" value="{{ benefit.name }}">
+                <input type="hidden" name="redirect_to" value="{{ request.path }}{% if in_dashboard %}#tab-history{% endif %}">
+
+                <button type="submit" class="save-scheme-btn {% if saved_scheme_names and benefit.name in saved_scheme_names %}saved{% endif %}">
+                    {% if saved_scheme_names and benefit.name in saved_scheme_names %}★ Saved{% else %}☆ Save this scheme{% endif %}
+                </button>
+
+            </form>
+
+            {% endif %}
+
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% else %}
+
+    <div class="empty-state">
+
+        <h3>
+            {{ t.no_accessible_title }}
+        </h3>
+
+        <p>
+            {{ t.no_accessible_copy }}
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+
+<!-- =========================================================
+     BLOCKED BENEFITS
+========================================================= -->
+
+{% if blocked %}
+
+<section class="benefits-section">
+
+    <div class="section-heading">
+
+        <span class="section-eyebrow">
+            ✦ {{ t.blocked_title }}
+        </span>
+
+        <h3>
+            {{ t.blocked_title }}
+        </h3>
+
+        <p>
+            {{ t.blocked_sub }}
+        </p>
+
+    </div>
+
+
+    <div class="benefit-grid">
+
+        {% for benefit in blocked %}
+
+        <article class="benefit-card blocked-card">
+
+
+            {% if benefit.image %}
+
+            <div class="benefit-image-wrapper">
+
+                <img
+                    src="{{ url_for(
+                        'static',
+                        filename='images/schemes/' + benefit.image
+                    ) }}"
+                    alt="{{ benefit.name }}"
+                    class="benefit-image"
+                    onerror="this.parentElement.innerHTML='<div class=\'benefit-image-placeholder\'>!</div>'"
+                >
+
+            </div>
+
+            {% elif benefit.image_url %}
+
+            <div class="benefit-image-wrapper">
+
+                <img
+                    src="{{ benefit.image_url }}"
+                    alt="{{ benefit.name }}"
+                    class="benefit-image"
+                    onerror="this.parentElement.innerHTML='<div class=\'benefit-image-placeholder\'>!</div>'"
+                >
+
+            </div>
+
+            {% else %}
+
+            <div class="benefit-image-wrapper">
+
+                <div class="benefit-image-placeholder">
+                    !
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+
+            <div class="benefit-top">
+
+                <span class="status blocked">
+                    ! BLOCKED
+                </span>
+
+            </div>
+
+
+            <h4>
+                {{ benefit.name }}
+            </h4>
+
+
+            {% if benefit.description %}
+
+            <p>
+                {{ benefit.description }}
+            </p>
+
+            {% endif %}
+
+
+            {% if benefit.blocker %}
+
+            <div class="blocker-box">
+
+                <small>
+                    BLOCKER
+                </small>
+
+                <strong>
+                    {{ benefit.blocker }}
+                </strong>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if benefit.document_checklist %}
+
+            <div class="document-checklist">
+
+                <small>
+                    DOCUMENTS FOR THIS SCHEME
+                </small>
+
+                <ul>
+
+                    {% for doc in benefit.document_checklist %}
+
+                    <li class="{% if doc.owned %}doc-owned{% else %}doc-missing{% endif %}">
+
+                        <span class="doc-icon">
+                            {% if doc.owned %}✓{% else %}✗{% endif %}
+                        </span>
+
+                        <span class="doc-name">
+                            {{ doc.name }}
+                        </span>
+
+                        {% if not doc.owned %}
+                        <span class="doc-status-label">
+                            still needed
+                        </span>
+                        {% endif %}
+
+                    </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if benefit.benefit %}
+
+            <div class="benefit-detail">
+
+                <small>
+                    POTENTIAL BENEFIT
+                </small>
+
+                <span>
+                    {{ benefit.benefit }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if benefit.reason %}
+
+            <div class="benefit-detail">
+
+                <small>
+                    WHY
+                </small>
+
+                <span>
+                    {{ benefit.reason }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            {% if current_account %}
+
+            <form action="/dashboard/schemes/{% if saved_scheme_names and benefit.name in saved_scheme_names %}unsave{% else %}save{% endif %}" method="POST" class="no-print">
+
+                <input type="hidden" name="scheme_name" value="{{ benefit.name }}">
+                <input type="hidden" name="redirect_to" value="{{ request.path }}{% if in_dashboard %}#tab-history{% endif %}">
+
+                <button type="submit" class="save-scheme-btn {% if saved_scheme_names and benefit.name in saved_scheme_names %}saved{% endif %}">
+                    {% if saved_scheme_names and benefit.name in saved_scheme_names %}★ Saved{% else %}☆ Save this scheme{% endif %}
+                </button>
+
+            </form>
+
+            {% endif %}
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+
+<!-- =========================================================
+     NOT FIT
+========================================================= -->
+
+{% if not_fit %}
+
+<section class="result-section">
+
+    <div class="section-heading">
+
+        <span class="section-eyebrow">
+            ✦ REVIEW
+        </span>
+
+        <h3>
+            {{ t.map_notfit_title }}
+        </h3>
+
+        <p>
+            {{ t.map_notfit_copy }}
+        </p>
+
+    </div>
+
+
+    <div class="review-list">
+
+        {% for benefit in not_fit %}
+
+        <div class="review-item">
+
+            <strong>
+                {{ benefit.name }}
+            </strong>
+
+            {% if benefit.blocker %}
+
+            <span>
+                {{ benefit.blocker }}
+            </span>
+
+            {% elif benefit.reason %}
+
+            <span>
+                {{ benefit.reason }}
+            </span>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+
+
+<!-- =========================================================
+     DISHA JOURNEY
+========================================================= -->
+
+<section class="journey">
+
+    <div class="journey-heading">
+
+        <span class="section-eyebrow">
+            ✦ YOUR PROGRESS
+        </span>
+
+        <h3>
+            Your DISHA journey
+        </h3>
+
+    </div>
+
+
+    <div class="journey-grid">
+
+        <div class="journey-step active">
+
+            <div class="step-number">
+                01
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Discover
+                </strong>
+
+                <p>
+                    Find relevant benefits.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="journey-step active">
+
+            <div class="step-number">
+                02
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Prioritise
+                </strong>
+
+                <p>
+                    Find what's blocking access.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="journey-step active">
+
+            <div class="step-number">
+                03
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Act
+                </strong>
+
+                <p>
+                    Take your next best action.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+
+<footer>
+
+    {{ t.footer_note or "Prototype · DISHA Benefit Opportunity Map" }}
+
+</footer>
+
+
+
+<!-- =========================================================
+     DASHBOARD: COUNTERS, CHARTS, SCROLL-REVEAL ANIMATIONS
+========================================================= -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<!-- Data island: this is the ONLY place Jinja touches anything inside
+     these two <script> tags. type="application/json" means editors/
+     linters (and the browser) treat this as plain JSON text, not
+     JavaScript to execute or parse as code - so it can never trigger
+     "invalid JavaScript" warnings the way inline template output in a real JS
+     block can. The actual JS below reads this data with JSON.parse()
+     and contains zero Jinja syntax of any kind. -->
+<script type="application/json" id="disha-dashboard-data">
+{{ {
+    "counts": [accessible|length, blocked|length, not_fit|length],
+    "scoreLabels": accessible | map(attribute="name") | list,
+    "scoreValues": accessible | map(attribute="score") | list
+} | tojson }}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    var dashboardData = { counts: [0, 0, 0], scoreLabels: [], scoreValues: [] };
+
+    try {
+        var dataEl = document.getElementById("disha-dashboard-data");
+        if (dataEl) {
+            dashboardData = JSON.parse(dataEl.textContent);
+        }
+    } catch (e) {
+        console.warn("DISHA dashboard: could not parse chart data, charts will be skipped.", e);
+    }
+
+
+    // ---------------------------------------------------
+    // ANIMATED STAT COUNTERS
+    // ---------------------------------------------------
+    document.querySelectorAll(".stat-value[data-count], .progress-ring-value[data-count]").forEach(function (el) {
+
+        var target = parseInt(el.getAttribute("data-count"), 10) || 0;
+        var duration = 800;
+        var start = null;
+
+        function step(timestamp) {
+            if (!start) start = timestamp;
+            var progress = Math.min((timestamp - start) / duration, 1);
+            el.textContent = Math.floor(progress * target);
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            } else {
+                el.textContent = target;
+            }
+        }
+
+        window.requestAnimationFrame(step);
+    });
+
+
+    // ---------------------------------------------------
+    // PROGRESS RING (circular percentage indicator)
+    // ---------------------------------------------------
+    var ringFill = document.querySelector(".progress-ring-fill");
+
+    if (ringFill) {
+        var radius = 52;
+        var circumference = 2 * Math.PI * radius;
+        var percentage = parseFloat(ringFill.getAttribute("data-percentage")) || 0;
+        percentage = Math.max(0, Math.min(100, percentage));
+
+        ringFill.style.strokeDasharray = circumference.toFixed(2);
+        ringFill.style.strokeDashoffset = circumference.toFixed(2);
+
+        // Force layout so the browser registers the starting offset
+        // before we change it, otherwise the transition won't animate.
+        ringFill.getBoundingClientRect();
+
+        window.requestAnimationFrame(function () {
+            var offset = circumference * (1 - percentage / 100);
+            ringFill.style.strokeDashoffset = offset.toFixed(2);
+        });
+    }
+
+
+    // ---------------------------------------------------
+    // CHARTS (only run if Chart.js actually loaded - never
+    // let a blocked CDN request break the rest of the page)
+    // ---------------------------------------------------
+    if (window.Chart) {
+
+        var doughnutCanvas = document.getElementById("benefitDoughnutChart");
+
+        if (doughnutCanvas) {
+            new Chart(doughnutCanvas, {
+                type: "doughnut",
+                data: {
+                    labels: ["Accessible", "Blocked", "Not a fit"],
+                    datasets: [{
+                        data: dashboardData.counts,
+                        backgroundColor: ["#587A68", "#A56868", "#A89EAA"],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "65%",
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        var scoreCanvas = document.getElementById("matchScoreChart");
+
+        if (scoreCanvas && dashboardData.scoreLabels.length > 0) {
+            new Chart(scoreCanvas, {
+                type: "bar",
+                data: {
+                    labels: dashboardData.scoreLabels,
+                    datasets: [{
+                        label: "Match score (%)",
+                        data: dashboardData.scoreValues,
+                        backgroundColor: "#647BA8",
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { max: 100, ticks: { font: { size: 10 } } },
+                        y: { ticks: { font: { size: 10 } } }
+                    }
+                }
+            });
+        }
+
+    } else {
+
+        // Chart.js failed to load (CDN blocked, offline, ad-blocker,
+        // etc.) - show a visible, honest message instead of leaving
+        // silent empty boxes that look like something is broken.
+        document.querySelectorAll(".chart-canvas-wrap").forEach(function (wrap) {
+            wrap.innerHTML =
+                '<p style="font-size:12px;color:#77798A;text-align:center;' +
+                'padding:20px;">Charts couldn\'t load (no internet connection ' +
+                'to the chart library). Your benefit results above are ' +
+                'completely unaffected.</p>';
+        });
+
+    }
+
+
+    // ---------------------------------------------------
+    // SCROLL-TRIGGERED ENTRANCE ANIMATION
+    // Only elements JS actually arms (adds .js-armed to) get
+    // hidden pre-animation - if this script fails entirely,
+    // nothing on the page is ever hidden.
+    // ---------------------------------------------------
+    var revealTargets = document.querySelectorAll(
+        ".reveal-item, .benefit-card, .profile-item, .next-action, .review-item"
+    );
+
+    if ("IntersectionObserver" in window) {
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("animate-in");
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        revealTargets.forEach(function (el, index) {
+            el.classList.add("js-armed");
+            el.style.animationDelay = (index % 6) * 60 + "ms";
+            observer.observe(el);
+        });
+
+    }
+    // If IntersectionObserver isn't supported, we simply skip
+    // arming .js-armed at all, so everything just stays visible.
+
+});
+</script>
+
+
+
+<!-- =========================================================
+     CHATBASE AI CHATBOT
+========================================================= -->
+
+<script>
+(function(){
+
+    if (
+        !window.chatbase ||
+        window.chatbase("getState") !== "initialized"
+    ){
+
+        window.chatbase = (...args) => {
+
+            if (!window.chatbase.q) {
+                window.chatbase.q = [];
+            }
+
+            window.chatbase.q.push(args);
+
+        };
+
+        window.chatbase = new Proxy(
+            window.chatbase,
+            {
+                get(target, prop){
+
+                    if (prop === "q") {
+                        return target.q;
+                    }
+
+                    return (...args) =>
+                        target(prop, ...args);
+
+                }
+            }
+        );
+
+    }
+
+
+    const onLoad = function(){
+
+        const script =
+            document.createElement("script");
+
+        script.src =
+            "https://www.chatbase.co/embed.min.js";
+
+        script.id =
+            "PQxL3-lQyjRbRrRc2KxgV";
+
+        script.domain =
+            "www.chatbase.co";
+
+        document.body.appendChild(script);
+
+    };
+
+
+    if (document.readyState === "complete") {
+
+        onLoad();
+
+    } else {
+
+        window.addEventListener(
+            "load",
+            onLoad
+        );
+
+    }
+
+})();
+</script>
+
+
+{% include "_dashboard_drawer.html" %}
+
+
+</body>
+
+</html>

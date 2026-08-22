@@ -1,0 +1,21 @@
+{# =========================================================
+   DASHBOARD DRAWER TOGGLE (three-bar icon button)
+   Include this inline inside the navbar, right next to the
+   "My Dashboard" account link. Only renders when logged in.
+========================================================= #}
+
+{% if current_account %}
+
+<button
+    type="button"
+    class="dashboard-drawer-toggle"
+    id="dashboardDrawerToggle"
+    aria-label="Open dashboard panel"
+    title="Open dashboard panel"
+>
+    <span class="drawer-toggle-bar"></span>
+    <span class="drawer-toggle-bar"></span>
+    <span class="drawer-toggle-bar"></span>
+</button>
+
+{% endif %}

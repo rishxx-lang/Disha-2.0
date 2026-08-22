@@ -1,0 +1,6 @@
+scheme_name,benefit,required_documents,income_limit
+Scheme A,Education assistance,Income Certificate,300000
+Scheme B,Health assistance,Income Certificate,500000
+Scheme C,Agricultural support,Income Certificate,400000
+Scheme D,Scholarship,Domicile Certificate,300000
+Scheme E,Food assistance,Ration Card,250000

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#242947">
+
+    <title>My Dashboard | DISHA</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+
+        <a href="/" class="brand-link">
+
+            <img
+                src="{{ url_for('static', filename='css/js/images/disha-logo.png') }}"
+                alt="DISHA Logo"
+                class="logo"
+                onerror="this.onerror=null;this.outerHTML='<div class=&quot;logo logo-fallback&quot;>D</div>';"
+            >
+
+            <div class="brand-text">
+                <h1>DISHA</h1>
+                <p>{{ t.brand_tag or "FIND YOUR DIRECTION" }}</p>
+            </div>
+
+        </a>
+
+    </div>
+
+    <nav class="main-nav">
+        <span class="dashboard-greeting">Hi, {{ account.full_name }}</span>
+    </nav>
+
+    <div class="language">
+        <a href="/logout" class="language-btn">Log out</a>
+    </div>
+
+</header>
+
+
+<main class="dashboard-main">
+
+{% if error %}
+<div class="error-box">
+    <strong>{{ t.error_title or "Something went wrong" }}</strong>
+    <p>{{ error }}</p>
+</div>
+{% endif %}
+
+<div class="dashboard-layout">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="dashboard-sidebar">
+
+        <nav class="sidebar-nav" id="sidebarNav">
+
+            <a href="#tab-overview" class="sidebar-link active" data-tab="tab-overview">
+                <span class="sidebar-icon">✦</span> Overview
+            </a>
+
+            <a href="#tab-new" class="sidebar-link" data-tab="tab-new">
+                <span class="sidebar-icon">＋</span> New Application
+            </a>
+
+            <a href="#tab-history" class="sidebar-link" data-tab="tab-history">
+                <span class="sidebar-icon">↺</span> History
+            </a>
+
+            <a href="#tab-family" class="sidebar-link" data-tab="tab-family">
+                <span class="sidebar-icon">⚭</span> Family Members
+            </a>
+
+            <a href="#tab-saved" class="sidebar-link" data-tab="tab-saved">
+                <span class="sidebar-icon">★</span> Saved Schemes
+            </a>
+
+            <a href="#tab-profile" class="sidebar-link" data-tab="tab-profile">
+                <span class="sidebar-icon">⚙</span> Profile
+            </a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- =====================================================
+         CONTENT
+    ====================================================== -->
+
+    <div class="dashboard-content">
+
+        <!-- OVERVIEW -->
+        <section class="dashboard-tab" id="tab-overview">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">✦ OVERVIEW</span>
+                <h3>Welcome back, {{ account.full_name }}</h3>
+                <p>Here's a quick look at your DISHA account.</p>
+            </div>
+
+            <div class="dashboard-stats">
+
+                <div class="stat-card stat-accessible">
+                    <div class="stat-value">{{ family_members|length }}</div>
+                    <div class="stat-label">Family members</div>
+                    <p class="stat-copy">Profiles you can check eligibility for.</p>
+                </div>
+
+                <div class="stat-card stat-blocked">
+                    <div class="stat-value">{{ history|length }}</div>
+                    <div class="stat-label">Past checks</div>
+                    <p class="stat-copy">Eligibility checks saved to your history.</p>
+                </div>
+
+                <div class="stat-card stat-notfit">
+                    <div class="stat-value">{{ saved_schemes|length }}</div>
+                    <div class="stat-label">Saved schemes</div>
+                    <p class="stat-copy">Schemes you've bookmarked for later.</p>
+                </div>
+
+            </div>
+
+            {% if history %}
+
+            <div class="section-heading" style="margin-top:28px;">
+                <h3 style="font-size:18px;">Most recent check</h3>
+            </div>
+
+            <div class="review-item">
+                <strong>{{ history[0].family_member_name }}</strong>
+                <span>
+                    {{ history[0].accessible_count }} accessible ·
+                    {{ history[0].blocked_count }} blocked ·
+                    {{ history[0].submitted_at }}
+                </span>
+            </div>
+
+            <a href="/dashboard/submission/{{ history[0].id }}" class="small-button" style="display:inline-block; margin-top:14px; text-decoration:none;">
+                View full result →
+            </a>
+
+            {% else %}
+
+            <div class="empty-state" style="margin-top:20px;">
+                <h3>No checks yet</h3>
+                <p>Use "New Application" to run your first eligibility check.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- NEW APPLICATION -->
+        <section class="dashboard-tab" id="tab-new" style="display:none;">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">✦ NEW APPLICATION</span>
+                <h3>Run an eligibility check</h3>
+                <p>Check eligibility for yourself or a saved family member.</p>
+            </div>
+
+            <form action="/dashboard/submit" method="POST" class="profile-form">
+
+                <div class="form-group full-width">
+                    <label for="family_member_select">Who is this for?</label>
+                    <select id="family_member_select" onchange="dishaFillFamilyMember(this)">
+                        <option value="" data-name="">Yourself</option>
+                        {% for member in family_members %}
+                        <option value="{{ member.id }}" data-name="{{ member.name }}" data-age="{{ member.age or '' }}" data-gender="{{ member.gender or '' }}">
+                            {{ member.name }}{% if member.relation %} ({{ member.relation }}){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <input type="hidden" id="family_member_id" name="family_member_id" value="">
+                    <input type="hidden" id="family_member_name" name="family_member_name" value="">
+                </div>
+
+                <div class="form-group">
+                    <label for="name">Full name</label>
+                    <input type="text" id="name" name="name" placeholder="Enter full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" min="0" max="120" placeholder="Enter age" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender">
+                        <option value="ALL">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <select id="state" name="state" required>
+                        <option value="">Select your state</option>
+                        <option value="Maharashtra">Maharashtra</option>
+                        <option value="Gujarat">Gujarat</option>
+                        <option value="Karnataka">Karnataka</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                        <option value="Rajasthan">Rajasthan</option>
+                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                        <option value="Tamil Nadu">Tamil Nadu</option>
+                        <option value="West Bengal">West Bengal</option>
+                        <option value="Punjab">Punjab</option>
+                        <option value="Kerala">Kerala</option>
+                        <option value="Telangana">Telangana</option>
+                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="annual_income">Annual household income (₹)</label>
+                    <input type="number" id="annual_income" name="annual_income" min="0" step="1" placeholder="250000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="ALL">Select category</option>
+                        <option value="General">General</option>
+                        <option value="OBC">OBC</option>
+                        <option value="SC">SC</option>
+                        <option value="ST">ST</option>
+                        <option value="EWS">EWS</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="occupation">Occupation</label>
+                    <select id="occupation" name="occupation">
+                        <option value="">Select occupation</option>
+                        <option value="Student">Student</option>
+                        <option value="Farmer">Farmer</option>
+                        <option value="Self Employed">Self Employed</option>
+                        <option value="Private Employee">Private Employee</option>
+                        <option value="Government Employee">Government Employee</option>
+                        <option value="Daily Wage Worker">Daily Wage Worker</option>
+                        <option value="Unemployed">Unemployed</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="disability">Person with disability?</label>
+                    <select id="disability" name="disability">
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="documents_owned">Documents you currently have</label>
+                    <textarea id="documents_owned" name="documents_owned" rows="3" placeholder="Example: Aadhaar, PAN, income certificate"></textarea>
+                    <small>Separate multiple documents with commas.</small>
+                </div>
+
+                <div class="form-submit">
+                    <button type="submit" class="primary-action">Check eligibility →</button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- HISTORY -->
+        <section class="dashboard-tab" id="tab-history" style="display:none;">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">✦ HISTORY</span>
+                <h3>Your past checks</h3>
+                <p>Every eligibility check you've run is saved here.</p>
+            </div>
+
+            {% if history %}
+
+            <div class="review-list">
+
+                {% for entry in history %}
+
+                <div class="review-item">
+                    <strong>{{ entry.family_member_name }}</strong>
+                    <span>
+                        {{ entry.accessible_count }} accessible ·
+                        {{ entry.blocked_count }} blocked ·
+                        {{ entry.not_fit_count }} not a fit ·
+                        {{ entry.submitted_at }}
+                    </span>
+                </div>
+
+                <a href="/dashboard/submission/{{ entry.id }}" class="small-button" style="display:inline-block; text-decoration:none; margin-bottom:10px;">
+                    View →
+                </a>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+                <h3>No history yet</h3>
+                <p>Run a check from "New Application" and it'll show up here.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FAMILY MEMBERS -->
+        <section class="dashboard-tab" id="tab-family" style="display:none;">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">✦ FAMILY MEMBERS</span>
+                <h3>Manage your household</h3>
+                <p>Add family members so you can check eligibility for each of them.</p>
+            </div>
+
+            {% if family_members %}
+
+            <div class="review-list" style="margin-bottom:24px;">
+
+                {% for member in family_members %}
+
+                <div class="review-item">
+                    <strong>{{ member.name }}</strong>
+                    <span>
+                        {% if member.relation %}{{ member.relation }} ·{% endif %}
+                        {% if member.age %}{{ member.age }} yrs ·{% endif %}
+                        {{ member.gender or '' }}
+                    </span>
+                </div>
+
+                <form action="/dashboard/family/delete/{{ member.id }}" method="POST" style="margin-bottom:10px;">
+                    <button type="submit" class="small-button" style="background:var(--danger);">Remove</button>
+                </form>
+
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+            <div class="section-heading">
+                <h3 style="font-size:16px;">Add a family member</h3>
+            </div>
+
+            <form action="/dashboard/family/add" method="POST" class="profile-form">
+
+                <div class="form-group">
+                    <label for="fm_name">Name</label>
+                    <input type="text" id="fm_name" name="name" placeholder="Full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fm_relation">Relation</label>
+                    <input type="text" id="fm_relation" name="relation" placeholder="e.g. Spouse, Parent, Child">
+                </div>
+
+                <div class="form-group">
+                    <label for="fm_age">Age</label>
+                    <input type="number" id="fm_age" name="age" min="0" max="120" placeholder="Age">
+                </div>
+
+                <div class="form-group">
+                    <label for="fm_gender">Gender</label>
+                    <select id="fm_gender" name="gender">
+                        <option value="ALL">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-submit">
+                    <button type="submit" class="primary-action">Add family member</button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- SAVED SCHEMES -->
+        <section class="dashboard-tab" id="tab-saved" style="display:none;">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">✦ SAVED SCHEMES</span>
+                <h3>Your bookmarked schemes</h3>
+                <p>Schemes you've saved from any results page.</p>
+            </div>
+
+            {% if saved_schemes %}
+
+            <div class="review-list">
+
+                {% for scheme in saved_schemes %}
+
+                <div class="review-item">
+                    <strong>{{ scheme.scheme_name }}</strong>
+                    <span>Saved {{ scheme.saved_at }}</span>
+                </div>
+
+                <form action="/dashboard/schemes/unsave" method="POST" style="margin-bottom:10px;">
+                    <input type="hidden" name="scheme_name" value="{{ scheme.scheme_name }}">
+                    <input type="hidden" name="redirect_to" value="/dashboard">
+                    <button type="submit" class="small-button" style="background:var(--danger);">Remove</button>
+                </form>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+                <h3>No saved schemes yet</h3>
+                <p>Save schemes from your results page to see them here.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- PROFILE -->
+        <section class="dashboard-tab" id="tab-profile" style="display:none;">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">✦ PROFILE</span>
+                <h3>Account settings</h3>
+                <p>Update your name or contact details.</p>
+            </div>
+
+            <form action="/dashboard/profile/update" method="POST" class="profile-form">
+
+                <div class="form-group">
+                    <label for="profile_full_name">Full name</label>
+                    <input type="text" id="profile_full_name" name="full_name" value="{{ account.full_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="profile_contact">Phone number or email</label>
+                    <input type="text" id="profile_contact" name="contact" value="{{ account.contact }}" required>
+                </div>
+
+                <div class="form-submit">
+                    <button type="submit" class="primary-action">Save changes</button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</div>
+
+</main>
+
+
+<footer>
+    {{ t.footer_note or "Prototype · DISHA Benefit Opportunity Map" }}
+</footer>
+
+
+<script>
+(function () {
+
+    // Auto-fills the new-application form when a saved family member
+    // is picked from the dropdown, so their details don't need to be
+    // retyped every time.
+    window.dishaFillFamilyMember = function (selectEl) {
+
+        var option = selectEl.options[selectEl.selectedIndex];
+
+        document.getElementById("family_member_id").value = option.value || "";
+        document.getElementById("family_member_name").value = option.getAttribute("data-name") || "";
+
+        var nameField = document.getElementById("name");
+        var ageField = document.getElementById("age");
+        var genderField = document.getElementById("gender");
+
+        if (option.value) {
+            nameField.value = option.getAttribute("data-name") || "";
+            if (option.getAttribute("data-age")) {
+                ageField.value = option.getAttribute("data-age");
+            }
+            if (option.getAttribute("data-gender")) {
+                genderField.value = option.getAttribute("data-gender");
+            }
+        } else {
+            nameField.value = "";
+        }
+    };
+
+
+    // ---------------------------------------------------
+    // SIDEBAR TAB SWITCHING
+    // ---------------------------------------------------
+
+    var links = document.querySelectorAll(".sidebar-link");
+    var tabs = document.querySelectorAll(".dashboard-tab");
+
+    function activateTab(tabId) {
+
+        tabs.forEach(function (tab) {
+            tab.style.display = (tab.id === tabId) ? "block" : "none";
+        });
+
+        links.forEach(function (link) {
+            link.classList.toggle("active", link.getAttribute("data-tab") === tabId);
+        });
+    }
+
+    links.forEach(function (link) {
+        link.addEventListener("click", function (e) {
+            e.preventDefault();
+            var tabId = link.getAttribute("data-tab");
+            activateTab(tabId);
+            history.replaceState(null, "", "#" + tabId);
+        });
+    });
+
+    // If the page loads with a #tab-xxx fragment already in the URL
+    // (e.g. someone bookmarked or shared a direct link), open that tab.
+    if (window.location.hash) {
+        var requestedTab = window.location.hash.substring(1);
+        var matchingTab = document.getElementById(requestedTab);
+        if (matchingTab && matchingTab.classList.contains("dashboard-tab")) {
+            activateTab(requestedTab);
+        }
+    }
+
+})();
+</script>
+
+</body>
+
+</html>

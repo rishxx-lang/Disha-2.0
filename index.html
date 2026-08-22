@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#242947">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DISHA">
+
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='css/js/images/disha-logo.png') }}">
+
+    <title>DISHA | Find Your Direction</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+
+</head>
+
+<body>
+
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+
+<header class="navbar">
+
+    <div class="brand">
+
+        <a href="/" class="brand-link">
+
+            <img
+                src="{{ url_for('static', filename='css/js/images/disha-logo.png') }}"
+                alt="DISHA Logo"
+                class="logo"
+                onerror="this.onerror=null;this.outerHTML='<div class=&quot;logo logo-fallback&quot;>D</div>';"
+            >
+
+            <div class="brand-text">
+
+                <h1>DISHA</h1>
+
+                <p>
+                    {{ t.brand_tag or "FIND YOUR DIRECTION" }}
+                </p>
+
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <nav class="main-nav">
+
+        <a href="#discover">Discover</a>
+
+        <a href="#prioritise">Prioritise</a>
+
+        <a href="#act">Act</a>
+
+    </nav>
+
+
+    <!-- =====================================================
+         LANGUAGE SWITCHER
+    ====================================================== -->
+
+    <div class="language">
+
+        {% for code, language_name in lang_names.items() %}
+
+            <a
+                href="/?lang={{ code }}"
+                class="language-btn {% if lang == code %}active-language{% endif %}"
+            >
+                {{ language_name }}
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- =====================================================
+         ACCOUNT
+    ====================================================== -->
+
+    <div class="account-nav">
+
+        {% if current_account %}
+
+            <a href="/dashboard" class="account-link">
+                👤 My Dashboard
+            </a>
+
+        {% else %}
+
+            <a href="/login" class="account-link">
+                Log in
+            </a>
+
+            <a href="/signup" class="account-link account-link-primary">
+                Sign up
+            </a>
+
+        {% endif %}
+
+        {% include "_dashboard_drawer_toggle.html" %}
+
+    </div>
+
+</header>
+
+
+
+<!-- =========================================================
+     MAIN
+========================================================= -->
+
+<main>
+
+
+<!-- =========================================================
+     HERO
+========================================================= -->
+
+<section class="hero" id="discover">
+
+    <div class="hero-content">
+
+        <span class="eyebrow">
+
+            {{ t.badge or "✦ FIND YOUR DIRECTION" }}
+
+        </span>
+
+        <h2>
+
+            {{ t.hero_title_1 or "Discover benefits" }}
+
+            <span>
+                {{ t.hero_title_2 or "meant for you." }}
+            </span>
+
+        </h2>
+
+        <p>
+
+            {{ t.hero_sub or
+            "Tell us a little about your household. DISHA will identify relevant government benefits and show you what to do next."
+            }}
+
+        </p>
+
+    </div>
+
+
+    <div class="hero-decoration">
+
+        <div class="hero-circle">
+
+            <span>✦</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     PROFILE FORM
+========================================================= -->
+
+<section class="profile-section" id="prioritise">
+
+    <div class="section-heading">
+
+        <span class="section-eyebrow">
+
+            ✦ YOUR HOUSEHOLD
+
+        </span>
+
+        <h3>
+
+            {{ t.form_title or "Tell us about yourself" }}
+
+        </h3>
+
+        <p>
+
+            {{ t.form_sub or
+            "The more information you provide, the more accurately we can match benefits."
+            }}
+
+        </p>
+
+    </div>
+
+
+    {% if error %}
+
+    <div class="error-box">
+
+        <strong>
+            {{ t.error_title or "Something went wrong" }}
+        </strong>
+
+        <p>
+            {{ error }}
+        </p>
+
+    </div>
+
+    {% endif %}
+
+
+    <form
+        action="/?lang={{ lang }}"
+        method="POST"
+        class="profile-form"
+    >
+
+        <!-- NAME -->
+
+        <div class="form-group">
+
+            <label for="name">
+                {{ t.label_name or "Full name" }}
+            </label>
+
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Enter your full name"
+                required
+            >
+
+        </div>
+
+
+        <!-- AGE -->
+
+        <div class="form-group">
+
+            <label for="age">
+                {{ t.label_age or "Age" }}
+            </label>
+
+            <input
+                type="number"
+                id="age"
+                name="age"
+                min="0"
+                max="120"
+                placeholder="Enter your age"
+                required
+            >
+
+        </div>
+
+
+        <!-- GENDER -->
+
+        <div class="form-group">
+
+            <label for="gender">
+                {{ t.label_gender or "Gender" }}
+            </label>
+
+            <select id="gender" name="gender">
+
+                <option value="ALL">
+                    Select gender
+                </option>
+
+                <option value="Male">
+                    Male
+                </option>
+
+                <option value="Female">
+                    Female
+                </option>
+
+                <option value="Other">
+                    Other
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- STATE -->
+
+        <div class="form-group">
+
+            <label for="state">
+                {{ t.label_state or "State" }}
+            </label>
+
+            <select
+                id="state"
+                name="state"
+                required
+            >
+
+                <option value="">
+                    Select your state
+                </option>
+
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- INCOME -->
+
+        <div class="form-group">
+
+            <label for="annual_income">
+
+                {{ t.label_income or "Annual household income (₹)" }}
+
+            </label>
+
+            <input
+                type="number"
+                id="annual_income"
+                name="annual_income"
+                min="0"
+                step="0.01"
+                placeholder="Example: 250000"
+                required
+            >
+
+        </div>
+
+
+        <!-- CATEGORY -->
+
+        <div class="form-group">
+
+            <label for="category">
+
+                {{ t.label_category or "Category" }}
+
+            </label>
+
+            <select
+                id="category"
+                name="category"
+            >
+
+                <option value="ALL">
+                    Select category
+                </option>
+
+                <option value="General">General</option>
+                <option value="OBC">OBC</option>
+                <option value="SC">SC</option>
+                <option value="ST">ST</option>
+                <option value="EWS">EWS</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- OCCUPATION -->
+
+        <div class="form-group">
+
+            <label for="occupation">
+
+                {{ t.label_occupation or "Occupation" }}
+
+            </label>
+
+            <select
+                id="occupation"
+                name="occupation"
+            >
+
+                <option value="">
+                    Select occupation
+                </option>
+
+                <option value="Student">Student</option>
+                <option value="Farmer">Farmer</option>
+                <option value="Self Employed">Self Employed</option>
+                <option value="Private Employee">Private Employee</option>
+                <option value="Government Employee">Government Employee</option>
+                <option value="Daily Wage Worker">Daily Wage Worker</option>
+                <option value="Unemployed">Unemployed</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- DISABILITY -->
+
+        <div class="form-group">
+
+            <label for="disability">
+
+                {{ t.label_disability or "Person with disability?" }}
+
+            </label>
+
+            <select
+                id="disability"
+                name="disability"
+            >
+
+                <option value="0">
+                    No
+                </option>
+
+                <option value="1">
+                    Yes
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- DOCUMENTS -->
+
+        <div class="form-group full-width">
+
+            <label for="documents_owned">
+
+                {{ t.label_documents or
+                "Documents you currently have"
+                }}
+
+            </label>
+
+            <textarea
+                id="documents_owned"
+                name="documents_owned"
+                rows="4"
+                placeholder="Example: Aadhaar, PAN, income certificate"
+            ></textarea>
+
+            <small>
+                Separate multiple documents with commas.
+            </small>
+
+        </div>
+
+
+        <!-- SUBMIT -->
+
+        <div class="form-submit">
+
+            <button
+                type="submit"
+                class="primary-action"
+            >
+
+                {{ t.submit_btn or "Discover my benefits →" }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- =========================================================
+     HOW DISHA WORKS
+========================================================= -->
+
+<section class="journey" id="act">
+
+    <div class="journey-heading">
+
+        <span class="section-eyebrow">
+
+            ✦ HOW DISHA WORKS
+
+        </span>
+
+        <h3>
+            Your journey starts here
+        </h3>
+
+    </div>
+
+
+    <div class="journey-grid">
+
+        <div class="journey-step active">
+
+            <div class="step-number">
+                01
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Discover
+                </strong>
+
+                <p>
+                    Tell us about your household.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="journey-step">
+
+            <div class="step-number">
+                02
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Prioritise
+                </strong>
+
+                <p>
+                    See which benefits matter most.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="journey-step">
+
+            <div class="step-number">
+                03
+            </div>
+
+            <div class="step-content">
+
+                <strong>
+                    Act
+                </strong>
+
+                <p>
+                    Take your next best action.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</main>
+
+
+<footer>
+
+    {{ t.footer_note or "DISHA · Benefit Opportunity Map · Prototype" }}
+
+</footer>
+
+
+<!-- =========================================================
+     CHATBASE AI CHATBOT
+========================================================= -->
+
+<script>
+(function(){
+
+    if (
+        !window.chatbase ||
+        window.chatbase("getState") !== "initialized"
+    ){
+
+        window.chatbase = (...args) => {
+
+            if (!window.chatbase.q) {
+                window.chatbase.q = [];
+            }
+
+            window.chatbase.q.push(args);
+
+        };
+
+        window.chatbase = new Proxy(
+            window.chatbase,
+            {
+                get(target, prop){
+
+                    if (prop === "q") {
+                        return target.q;
+                    }
+
+                    return (...args) =>
+                        target(prop, ...args);
+
+                }
+            }
+        );
+
+    }
+
+
+    const onLoad = function(){
+
+        const script =
+            document.createElement("script");
+
+        script.src =
+            "https://www.chatbase.co/embed.min.js";
+
+        script.id =
+            "PQxL3-lQyjRbRrRc2KxgV";
+
+        script.domain =
+            "www.chatbase.co";
+
+        document.body.appendChild(script);
+
+    };
+
+
+    if (document.readyState === "complete") {
+
+        onLoad();
+
+    } else {
+
+        window.addEventListener(
+            "load",
+            onLoad
+        );
+
+    }
+
+})();
+</script>
+
+
+{% include "_dashboard_drawer.html" %}
+
+
+</body>
+
+</html>

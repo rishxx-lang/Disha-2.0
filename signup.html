@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#242947">
+
+    <title>Sign up | DISHA</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+
+        <a href="/" class="brand-link">
+
+            <img
+                src="{{ url_for('static', filename='css/js/images/disha-logo.png') }}"
+                alt="DISHA Logo"
+                class="logo"
+                onerror="this.onerror=null;this.outerHTML='<div class=&quot;logo logo-fallback&quot;>D</div>';"
+            >
+
+            <div class="brand-text">
+                <h1>DISHA</h1>
+                <p>{{ t.brand_tag or "FIND YOUR DIRECTION" }}</p>
+            </div>
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <section class="auth-section">
+
+        <div class="auth-card">
+
+            <span class="section-eyebrow">✦ GET STARTED</span>
+
+            <h3>Create your account</h3>
+
+            <p class="auth-sub">
+                Save your results, track multiple family members, and revisit your history anytime.
+            </p>
+
+            {% if error %}
+            <div class="error-box">
+                <strong>{{ t.error_title or "Something went wrong" }}</strong>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/signup" class="auth-form">
+
+                <div class="form-group">
+                    <label for="full_name">Full name</label>
+                    <input type="text" id="full_name" name="full_name" placeholder="Your name" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact">Phone number or email</label>
+                    <input type="text" id="contact" name="contact" placeholder="you@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="At least 6 characters" required minlength="6">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter password" required minlength="6">
+                </div>
+
+                <button type="submit" class="primary-action auth-submit">Create account →</button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account? <a href="/login">Log in</a>
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    {{ t.footer_note or "Prototype · DISHA Benefit Opportunity Map" }}
+</footer>
+
+</body>
+
+</html>

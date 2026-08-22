@@ -1,0 +1,153 @@
+{# =========================================================
+   SLIDE-OUT DASHBOARD DRAWER (panel + backdrop + behaviour only)
+   The trigger button itself lives inline in each page's navbar
+   next to the account links - see _dashboard_drawer_toggle.html.
+   Include this partial once, anywhere in <body> (right before
+   </body> is fine) - everything here is fixed-position and hidden
+   until the toggle button (elsewhere on the page) opens it.
+========================================================= #}
+
+{% if current_account %}
+
+<div class="dashboard-drawer-backdrop" id="dashboardDrawerBackdrop"></div>
+
+
+<aside class="dashboard-drawer" id="dashboardDrawer">
+
+    <div class="drawer-header">
+
+        <div>
+            <strong class="drawer-greeting">Hi, {{ current_account.full_name }}</strong>
+            <span class="drawer-subtitle">Your DISHA dashboard</span>
+        </div>
+
+        <button type="button" class="drawer-close" id="dashboardDrawerClose" aria-label="Close dashboard">
+            ✕
+        </button>
+
+    </div>
+
+    <div class="drawer-body" id="dashboardDrawerBody">
+
+        <p class="drawer-loading">Loading your dashboard…</p>
+
+    </div>
+
+    <div class="drawer-footer">
+
+        <a href="/dashboard" class="small-button drawer-full-link">
+            Open full dashboard →
+        </a>
+
+        <a href="/logout" class="drawer-logout">
+            Log out
+        </a>
+
+    </div>
+
+</aside>
+
+
+<script>
+(function () {
+
+    var toggle = document.getElementById("dashboardDrawerToggle");
+    var drawer = document.getElementById("dashboardDrawer");
+    var backdrop = document.getElementById("dashboardDrawerBackdrop");
+    var closeBtn = document.getElementById("dashboardDrawerClose");
+    var body = document.getElementById("dashboardDrawerBody");
+
+    if (!toggle || !drawer) {
+        return;
+    }
+
+    var loaded = false;
+
+    function openDrawer() {
+        drawer.classList.add("open");
+        backdrop.classList.add("visible");
+
+        if (!loaded) {
+            loadSummary();
+        }
+    }
+
+    function closeDrawer() {
+        drawer.classList.remove("open");
+        backdrop.classList.remove("visible");
+    }
+
+    function loadSummary() {
+
+        fetch("/dashboard/summary")
+            .then(function (res) {
+                if (!res.ok) {
+                    throw new Error("Request failed: " + res.status);
+                }
+                return res.json();
+            })
+            .then(function (data) {
+
+                loaded = true;
+
+                var historyHtml = "";
+
+                if (data.recent_history && data.recent_history.length > 0) {
+
+                    data.recent_history.forEach(function (entry) {
+                        historyHtml +=
+                            '<a href="/dashboard/submission/' + entry.id + '" class="drawer-history-item">' +
+                            '<strong>' + escapeHtml(entry.family_member_name) + '</strong>' +
+                            '<span>' + entry.accessible_count + ' accessible · ' +
+                            entry.blocked_count + ' blocked</span>' +
+                            '</a>';
+                    });
+
+                } else {
+                    historyHtml = '<p class="drawer-empty">No checks yet.</p>';
+                }
+
+                body.innerHTML =
+                    '<div class="drawer-stats">' +
+                        '<div class="drawer-stat"><strong>' + data.family_member_count + '</strong><span>Family</span></div>' +
+                        '<div class="drawer-stat"><strong>' + data.submission_count + '</strong><span>Checks</span></div>' +
+                        '<div class="drawer-stat"><strong>' + data.saved_scheme_count + '</strong><span>Saved</span></div>' +
+                    '</div>' +
+                    '<div class="drawer-quick-links">' +
+                        '<a href="/dashboard#tab-new">＋ New Application</a>' +
+                        '<a href="/dashboard#tab-history">↺ History</a>' +
+                        '<a href="/dashboard#tab-family">⚭ Family Members</a>' +
+                        '<a href="/dashboard#tab-saved">★ Saved Schemes</a>' +
+                        '<a href="/dashboard#tab-profile">⚙ Profile</a>' +
+                    '</div>' +
+                    '<p class="drawer-section-label">Recent checks</p>' +
+                    historyHtml;
+            })
+            .catch(function (err) {
+                body.innerHTML =
+                    '<p class="drawer-empty">Couldn\'t load your dashboard summary right now. ' +
+                    '<a href="/dashboard">Open the full dashboard</a> instead.</p>';
+                console.warn("Dashboard drawer summary failed:", err);
+            });
+    }
+
+    function escapeHtml(str) {
+        var div = document.createElement("div");
+        div.textContent = str == null ? "" : String(str);
+        return div.innerHTML;
+    }
+
+    toggle.addEventListener("click", openDrawer);
+    closeBtn.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            closeDrawer();
+        }
+    });
+
+})();
+</script>
+
+{% endif %}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="{{ lang or 'en' }}">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#242947">
+
+    <title>Log in | DISHA</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="brand">
+
+        <a href="/" class="brand-link">
+
+            <img
+                src="{{ url_for('static', filename='css/js/images/disha-logo.png') }}"
+                alt="DISHA Logo"
+                class="logo"
+                onerror="this.onerror=null;this.outerHTML='<div class=&quot;logo logo-fallback&quot;>D</div>';"
+            >
+
+            <div class="brand-text">
+                <h1>DISHA</h1>
+                <p>{{ t.brand_tag or "FIND YOUR DIRECTION" }}</p>
+            </div>
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<main>
+
+    <section class="auth-section">
+
+        <div class="auth-card">
+
+            <span class="section-eyebrow">✦ WELCOME BACK</span>
+
+            <h3>Log in to your account</h3>
+
+            <p class="auth-sub">
+                See your saved history, family members, and favourite schemes.
+            </p>
+
+            {% if error %}
+            <div class="error-box">
+                <strong>{{ t.error_title or "Something went wrong" }}</strong>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/login{% if request.args.get('next') %}?next={{ request.args.get('next') }}{% endif %}" class="auth-form">
+
+                <div class="form-group">
+                    <label for="contact">Phone number or email</label>
+                    <input type="text" id="contact" name="contact" placeholder="you@example.com" required autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Your password" required>
+                </div>
+
+                <button type="submit" class="primary-action auth-submit">Log in →</button>
+
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account? <a href="/signup">Sign up</a>
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer>
+    {{ t.footer_note or "Prototype · DISHA Benefit Opportunity Map" }}
+</footer>
+
+</body>
+
+</html>
